@@ -37,8 +37,8 @@ export default function Dashboard() {
       <header className="border-b border-black/5 bg-panel px-6 py-4 dark:border-white/10 dark:bg-gray-900">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2">
-            <Database className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            <span className="text-lg font-semibold dark:text-gray-100">Schema Studio</span>
+            <img src="/Hyphen.png" alt="Hyphen DB Studio" className="w-24" />
+            <span className="text-lg font-semibold dark:text-gray-100"> DB Studio</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-500 dark:text-gray-400">Internal database diagramming</span>
@@ -58,7 +58,7 @@ export default function Dashboard() {
           <h1 className="text-xl font-semibold dark:text-gray-100">Projects</h1>
           <button
             onClick={() => setShowNewDialog(true)}
-            className="flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="flex items-center gap-1.5 rounded-md bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-700"
           >
             <Plus className="h-4 w-4" /> New Project
           </button>
@@ -109,7 +109,7 @@ export default function Dashboard() {
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
               placeholder="e.g. Zed Properties"
-              className="mb-4 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="mb-4 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
             <label className="mb-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
               <input type="checkbox" checked={seedSample} onChange={(e) => setSeedSample(e.target.checked)} />
@@ -122,7 +122,7 @@ export default function Dashboard() {
               >
                 Cancel
               </button>
-              <button onClick={handleCreate} className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+              <button onClick={handleCreate} className="rounded-md bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-700">
                 Create
               </button>
             </div>

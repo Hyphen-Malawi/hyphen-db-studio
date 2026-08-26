@@ -34,7 +34,7 @@ export default function ResizeHandle({ onResize }: ResizeHandleProps) {
   return (
     <div
       onPointerDown={handlePointerDown}
-      className="group relative w-1 shrink-0 cursor-col-resize select-none bg-black/5 hover:bg-indigo-300 dark:bg-white/5 dark:hover:bg-indigo-500"
+      className="group relative w-1 shrink-0 cursor-col-resize select-none bg-black/5 hover:bg-sky-300 dark:bg-white/5 dark:hover:bg-sky-500"
     >
       <div className="absolute inset-y-0 -left-1 -right-1" />
     </div>

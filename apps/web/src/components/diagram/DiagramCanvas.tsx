@@ -52,7 +52,7 @@ function InteractionModeToggle() {
           onClick={() => setInteractionMode('select')}
           title="Select mode: drag an element to move it, drag empty canvas to pan"
           className={`rounded-md p-1.5 ${
-            interactionMode === 'select' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
+            interactionMode === 'select' ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
           }`}
         >
           <MousePointer2 className="h-4 w-4" />
@@ -61,7 +61,7 @@ function InteractionModeToggle() {
           onClick={() => setInteractionMode('pan')}
           title="Pan mode: drag anywhere to move the canvas"
           className={`rounded-md p-1.5 ${
-            interactionMode === 'pan' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
+            interactionMode === 'pan' ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300' : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
           }`}
         >
           <Hand className="h-4 w-4" />

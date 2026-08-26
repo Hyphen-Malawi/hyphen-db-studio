@@ -45,19 +45,19 @@ export default function CommandPalette({ open, onClose, diagramRef, onTriggerImp
         <Command.Empty className="px-3 py-6 text-center text-sm text-gray-400 dark:text-gray-500">No results found.</Command.Empty>
 
         <Command.Group heading="Actions" className="text-xs text-gray-400 dark:text-gray-500">
-          <Command.Item onSelect={() => run(() => addTable())} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(() => addTable())} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Create Table
           </Command.Item>
-          <Command.Item onSelect={() => run(() => addGroup())} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(() => addGroup())} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Create Group
           </Command.Item>
-          <Command.Item onSelect={() => run(onTriggerImport)} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(onTriggerImport)} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Import Schema
           </Command.Item>
-          <Command.Item onSelect={() => run(() => downloadTextFile(`${projectName}.dbml`, dbmlSource || generateDbml(schema)))} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(() => downloadTextFile(`${projectName}.dbml`, dbmlSource || generateDbml(schema)))} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Export DBML
           </Command.Item>
-          <Command.Item onSelect={() => run(() => downloadTextFile(`${projectName}.sql`, generateSql(schema)))} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(() => downloadTextFile(`${projectName}.sql`, generateSql(schema)))} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Generate SQL
           </Command.Item>
           <Command.Item
@@ -73,7 +73,7 @@ export default function CommandPalette({ open, onClose, diagramRef, onTriggerImp
                 }
               })
             }
-            className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20"
+            className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20"
           >
             Export Diagram (PNG)
           </Command.Item>
@@ -90,14 +90,14 @@ export default function CommandPalette({ open, onClose, diagramRef, onTriggerImp
                 }
               })
             }
-            className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20"
+            className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20"
           >
             Export Diagram (SVG)
           </Command.Item>
-          <Command.Item onSelect={() => run(autoLayout)} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(autoLayout)} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Auto Layout
           </Command.Item>
-          <Command.Item onSelect={() => run(() => useDiagramViewStore.getState().instance?.fitView({ duration: 300 }))} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20">
+          <Command.Item onSelect={() => run(() => useDiagramViewStore.getState().instance?.fitView({ duration: 300 }))} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Fit Diagram
           </Command.Item>
         </Command.Group>
@@ -108,7 +108,7 @@ export default function CommandPalette({ open, onClose, diagramRef, onTriggerImp
               key={table.id}
               value={table.name}
               onSelect={() => run(() => setSelection({ type: 'table', id: table.id }))}
-              className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-indigo-50 dark:text-gray-200 dark:data-[selected=true]:bg-indigo-500/20"
+              className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20"
             >
               {table.name}
             </Command.Item>

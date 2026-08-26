@@ -21,9 +21,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputClass =
-  'w-full rounded-md border border-gray-200 px-2 py-1.5 text-sm focus:border-indigo-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100';
+  'w-full rounded-md border border-gray-200 px-2 py-1.5 text-sm focus:border-sky-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100';
 const miniInputClass =
-  'rounded border border-gray-200 px-1.5 py-1 text-xs focus:border-indigo-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100';
+  'rounded border border-gray-200 px-1.5 py-1 text-xs focus:border-sky-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100';
 const readonlyBoxClass = 'rounded-md bg-gray-50 px-2 py-1.5 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300';
 const dangerButtonClass =
   'flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10';
@@ -70,7 +70,7 @@ function TableProperties({ tableId }: { tableId: string }) {
 
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500">Columns</span>
-        <button onClick={() => addColumn(table.id)} className="flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300">
+        <button onClick={() => addColumn(table.id)} className="flex items-center gap-1 text-xs text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300">
           <Plus className="h-3 w-3" /> Add
         </button>
       </div>
@@ -317,7 +317,7 @@ export default function PropertiesPanel({ width }: { width: number }) {
             onClick={() => setActiveTab(t.key)}
             className={`flex-1 truncate px-2 py-2 text-sm font-medium ${
               activeTab === t.key
-                ? 'border-b-2 border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300'
+                ? 'border-b-2 border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-300'
                 : 'text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800'
             }`}
           >

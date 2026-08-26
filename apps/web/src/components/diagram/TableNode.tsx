@@ -57,7 +57,7 @@ function TableNode({ data }: NodeProps & { data: TableNodeData }) {
     <div
       className={`w-[240px] overflow-hidden rounded-md border-2 bg-white shadow-sm dark:bg-gray-800 ${
         data.isSelected
-          ? 'border-indigo-600 ring-[3px] ring-indigo-300 shadow-[0_4px_16px_rgba(79,70,229,0.35)] dark:border-indigo-400 dark:ring-indigo-500/50 dark:shadow-[0_4px_16px_rgba(129,140,248,0.35)]'
+          ? 'border-sky-600 ring-[3px] ring-sky-300 shadow-[0_4px_16px_rgba(79,70,229,0.35)] dark:border-sky-400 dark:ring-sky-500/50 dark:shadow-[0_4px_16px_rgba(129,140,248,0.35)]'
           : tint
             ? ''
             : 'border-gray-300 dark:border-gray-600'
@@ -76,7 +76,7 @@ function TableNode({ data }: NodeProps & { data: TableNodeData }) {
             key={col.id}
             className="relative flex items-center gap-1.5 border-b border-gray-100 px-3 py-1.5 text-xs last:border-b-0 dark:border-gray-700"
           >
-            <Handle type="target" position={Position.Left} id={col.id} className="!h-2 !w-2 !border-0 !bg-indigo-400" />
+            <Handle type="target" position={Position.Left} id={col.id} className="!h-2 !w-2 !border-0 !bg-sky-400" />
             {col.settings.pk ? (
               <Key className="h-3 w-3 shrink-0 text-amber-500" />
             ) : data.fkColumnIds.has(col.id) ? (
@@ -86,7 +86,7 @@ function TableNode({ data }: NodeProps & { data: TableNodeData }) {
             )}
             <span className="flex-1 truncate font-medium text-gray-800 dark:text-gray-100">{col.name}</span>
             <span className="shrink-0 text-gray-400 dark:text-gray-500">{col.type}</span>
-            <Handle type="source" position={Position.Right} id={col.id} className="!h-2 !w-2 !border-0 !bg-indigo-400" />
+            <Handle type="source" position={Position.Right} id={col.id} className="!h-2 !w-2 !border-0 !bg-sky-400" />
           </div>
         ))}
       </div>
