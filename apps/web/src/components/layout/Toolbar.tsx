@@ -1,0 +1,196 @@
+import {
+  ArrowLeft,
+  Command,
+  Download,
+  LayoutGrid,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Redo2,
+  Sun,
+  Undo2,
+  Upload,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
+import { generateDbml } from '@hyphen-db-studio/dbml-generator';
+import { generateSql } from '@hyphen-db-studio/sql-generator';
+import { navigateToDashboard } from '../../App';
+import { downloadTextFile, exportDiagramAsPng, exportDiagramAsSvg } from '../../lib/export';
+import { importSchemaFromText, readFileAsText } from '../../lib/importSchema';
+import { useDiagramViewStore } from '../../store/useDiagramViewStore';
+import { useSchemaStore } from '../../store/useSchemaStore';
+import { useThemeStore } from '../../store/useThemeStore';
+
+interface ToolbarProps {
+  diagramRef: React.RefObject<HTMLDivElement>;
+  onOpenCommandPalette: () => void;
+  leftOpen: boolean;
+  onToggleLeft: () => void;
+  rightOpen: boolean;
+  onToggleRight: () => void;
+}
+
+export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, onToggleLeft, rightOpen, onToggleRight }: ToolbarProps) {
+  const projectName = useSchemaStore((s) => s.projectName);
+  const dirty = useSchemaStore((s) => s.dirty);
+  const rename = useSchemaStore((s) => s.rename);
+  const save = useSchemaStore((s) => s.save);
+  const undo = useSchemaStore((s) => s.undo);
+  const redo = useSchemaStore((s) => s.redo);
+  const canUndo = useSchemaStore((s) => s.past.length > 0);
+  const canRedo = useSchemaStore((s) => s.future.length > 0);
+  const autoLayout = useSchemaStore((s) => s.autoLayout);
+  const schema = useSchemaStore((s) => s.schema);
+  const dbmlSource = useSchemaStore((s) => s.dbmlSource);
+  const commitSchema = useSchemaStore((s) => s.commitSchema);
+  const theme = useThemeStore((s) => s.theme);
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
+  const reactFlowInstance = useDiagramViewStore((s) => s.instance);
+
+  const [exportOpen, setExportOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await readFileAsText(file);
+    const result = importSchemaFromText(text);
+    commitSchema(result.schema, { regenerateDbml: false });
+    useSchemaStore.setState({ dbmlSource: result.dbmlSource, parseErrors: result.errors as any });
+    e.target.value = '';
+  }
+
+  const iconButtonClass = 'rounded p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800';
+
+  return (
+    <div className="flex h-12 items-center gap-2 border-b border-black/5 bg-panel px-3 dark:border-white/10 dark:bg-gray-900">
+      <button onClick={navigateToDashboard} className={iconButtonClass} title="Back to dashboard">
+        <ArrowLeft className="h-4 w-4" />
+      </button>
+      <button onClick={onToggleLeft} className={iconButtonClass} title="Toggle schema explorer">
+        {leftOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
+      </button>
+
+      <input
+        value={projectName}
+        onChange={(e) => rename(e.target.value)}
+        onBlur={save}
+        className="rounded bg-transparent px-2 py-1 text-sm font-medium hover:bg-gray-50 focus:bg-gray-50 focus:outline-none dark:text-gray-100 dark:hover:bg-gray-800 dark:focus:bg-gray-800"
+        style={{ width: `${Math.max(projectName.length + 2, 10)}ch` }}
+      />
+      <span className="text-xs text-gray-400 dark:text-gray-500">{dirty ? 'Unsaved' : 'Saved'}</span>
+
+      <div className="mx-2 h-5 w-px bg-gray-200 dark:bg-gray-700" />
+
+      <button disabled={!canUndo} onClick={undo} className={`${iconButtonClass} disabled:opacity-30`} title="Undo (Ctrl+Z)">
+        <Undo2 className="h-4 w-4" />
+      </button>
+      <button disabled={!canRedo} onClick={redo} className={`${iconButtonClass} disabled:opacity-30`} title="Redo (Ctrl+Shift+Z)">
+        <Redo2 className="h-4 w-4" />
+      </button>
+
+      <div className="mx-2 h-5 w-px bg-gray-200 dark:bg-gray-700" />
+
+      <button
+        onClick={autoLayout}
+        className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        title="Auto Layout (F)"
+      >
+        <LayoutGrid className="h-4 w-4" /> Auto Layout
+      </button>
+
+      <button
+        onClick={() => fileInputRef.current?.click()}
+        className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+      >
+        <Upload className="h-4 w-4" /> Import
+      </button>
+      <input ref={fileInputRef} type="file" accept=".dbml,.sql,.txt" className="hidden" onChange={handleImportFile} />
+
+      <div className="relative">
+        <button
+          onClick={() => setExportOpen((v) => !v)}
+          className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        >
+          <Download className="h-4 w-4" /> Export
+        </button>
+        {exportOpen && (
+          <div
+            className="absolute left-0 top-full z-20 mt-1 w-44 rounded-md border border-black/5 bg-panel py-1 shadow-lg dark:border-white/10 dark:bg-gray-800"
+            onMouseLeave={() => setExportOpen(false)}
+          >
+            <button
+              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+              onClick={() => {
+                downloadTextFile(`${projectName}.dbml`, dbmlSource || generateDbml(schema));
+                setExportOpen(false);
+              }}
+            >
+              DBML source
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+              onClick={() => {
+                downloadTextFile(`${projectName}.sql`, generateSql(schema));
+                setExportOpen(false);
+              }}
+            >
+              SQL (PostgreSQL)
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+              onClick={async () => {
+                if (diagramRef.current && reactFlowInstance) {
+                  await exportDiagramAsPng(
+                    diagramRef.current,
+                    reactFlowInstance,
+                    `${projectName}.png`,
+                    theme === 'dark' ? '#030712' : '#eef0f4',
+                  );
+                }
+                setExportOpen(false);
+              }}
+            >
+              Diagram as PNG
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+              onClick={async () => {
+                if (diagramRef.current && reactFlowInstance) {
+                  await exportDiagramAsSvg(
+                    diagramRef.current,
+                    reactFlowInstance,
+                    `${projectName}.svg`,
+                    theme === 'dark' ? '#030712' : '#eef0f4',
+                  );
+                }
+                setExportOpen(false);
+              }}
+            >
+              Diagram as SVG
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="flex-1" />
+
+      <button onClick={toggleTheme} className={iconButtonClass} title="Toggle dark mode">
+        {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      </button>
+
+      <button
+        onClick={onOpenCommandPalette}
+        className="flex items-center gap-1.5 rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800"
+      >
+        <Command className="h-3.5 w-3.5" /> K
+      </button>
+
+      <button onClick={onToggleRight} className={iconButtonClass} title="Toggle properties panel">
+        {rightOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}

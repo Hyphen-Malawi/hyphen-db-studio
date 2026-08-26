@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased dark:bg-gray-950 dark:text-gray-100;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --edge-stroke: #94a3b8;
+  --edge-label-color: #64748b;
+  --edge-label-stroke: #ffffff;
+}
+
+.dark {
+  --edge-stroke: #6b7280;
+  --edge-label-color: #cbd5e1;
+  --edge-label-stroke: #0f172a;
+
+  --xy-controls-button-background-color: #1f2937;
+  --xy-controls-button-background-color-hover: #374151;
+  --xy-controls-button-color: #e5e7eb;
+  --xy-controls-button-color-hover: #ffffff;
+  --xy-controls-button-border-color: #374151;
+  --xy-controls-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  --xy-attribution-background-color: rgba(17, 24, 39, 0.6);
+  --xy-background-color: #030712;
+}
+
+/* React Flow nodes are keyboard-focusable by default, which makes the browser draw a
+   default (sharp-cornered, black) focus outline on the node's outer wrapper regardless
+   of the rounded border our own node content draws. We render our own selection styling
+   per node type, so unconditionally suppress the native outline. */
+.react-flow__node {
+  outline: none !important;
+}
+
+.edge-cardinality-label {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--edge-label-color);
+  paint-order: stroke fill;
+  stroke: var(--edge-label-stroke);
+  stroke-width: 3px;
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes edge-shine {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -178;
+  }
+}
+
+.edge-shine {
+  animation: edge-shine 1.4s linear infinite;
+}

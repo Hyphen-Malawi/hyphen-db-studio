@@ -1,0 +1,18 @@
+{
+  "name": "hyphen-db-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Internal database schema modeling and diagramming tool",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w packages/schema-core && npm run build -w packages/dbml-parser && npm run build -w packages/dbml-generator && npm run build -w packages/sql-generator && npm run build -w packages/diagram-engine && npm run build -w apps/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
