@@ -66,10 +66,4 @@ there's no backend container yet since Milestone 1 has no server-side persistenc
 Relationships are created by dragging from one column's handle to another column's
 handle on the diagram canvas.
 
-## Not in this milestone
 
-Per the product spec's milestone plan, the following are intentionally out of scope
-here and belong to Milestones 2–4: authentication/roles, server-side persistence
-(PostgreSQL) & audit logs, database introspection, MySQL/SQLite/Prisma/SQL importers,
-schema diff & migration generation, Git integration, schema-as-code, and real-time
-collaboration.
