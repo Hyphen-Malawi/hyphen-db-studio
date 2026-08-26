@@ -1,9 +1,6 @@
 # Schema Studio (hyphen-db-studio)
 
-Internal database schema modeling and diagramming tool. This is **Milestone 1** of the
-product spec: a local schema designer — DBML editing, ER diagramming, table groups,
-import/export — with no auth, no backend, and no database yet (projects are persisted
-to browser `localStorage`). Those land in later milestones (see spec section 34).
+Internal database schema modeling and diagramming tool. 
 
 ## What's here
 
