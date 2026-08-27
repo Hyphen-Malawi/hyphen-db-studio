@@ -1,7 +1,7 @@
 import { Command } from 'cmdk';
 import { generateDbml } from '@hyphen-db-studio/dbml-generator';
 import { generateSql } from '@hyphen-db-studio/sql-generator';
-import { downloadTextFile, exportDiagramAsPng, exportDiagramAsSvg } from '../../lib/export';
+import { downloadTextFile, exportDiagramAsPdf, exportDiagramAsPng, exportDiagramAsSvg } from '../../lib/export';
 import { useDiagramViewStore } from '../../store/useDiagramViewStore';
 import { useSchemaStore } from '../../store/useSchemaStore';
 import { useThemeStore } from '../../store/useThemeStore';
@@ -93,6 +93,23 @@ export default function CommandPalette({ open, onClose, diagramRef, onTriggerImp
             className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20"
           >
             Export Diagram (SVG)
+          </Command.Item>
+          <Command.Item
+            onSelect={() =>
+              run(async () => {
+                if (diagramRef.current && reactFlowInstance) {
+                  await exportDiagramAsPdf(
+                    diagramRef.current,
+                    reactFlowInstance,
+                    `${projectName}.pdf`,
+                    theme === 'dark' ? '#030712' : '#eef0f4',
+                  );
+                }
+              })
+            }
+            className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20"
+          >
+            Export Diagram (PDF)
           </Command.Item>
           <Command.Item onSelect={() => run(autoLayout)} className="cursor-pointer rounded px-3 py-2 text-sm text-gray-800 data-[selected=true]:bg-sky-50 dark:text-gray-200 dark:data-[selected=true]:bg-sky-500/20">
             Auto Layout

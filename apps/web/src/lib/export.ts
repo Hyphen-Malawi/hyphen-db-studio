@@ -1,5 +1,6 @@
 import { getNodesBounds, getViewportForBounds, type ReactFlowInstance } from '@xyflow/react';
 import { toPng, toSvg } from 'html-to-image';
+import { jsPDF } from 'jspdf';
 import { useDiagramViewStore } from '../store/useDiagramViewStore';
 
 function waitForNextPaint(): Promise<void> {
@@ -84,6 +85,24 @@ function findViewportElement(containerEl: HTMLElement): HTMLElement {
   return el;
 }
 
+/** Shared by PNG export and PDF export (which embeds this same raster capture into a page). */
+async function capturePng(containerEl: HTMLElement, reactFlow: ReactFlowInstance, backgroundColor: string) {
+  const viewportEl = findViewportElement(containerEl);
+  const { width, height, viewport } = computeFullDiagramFrame(reactFlow);
+  const dataUrl = await toPng(viewportEl, {
+    backgroundColor,
+    width,
+    height,
+    pixelRatio: 2,
+    style: {
+      width: `${width}px`,
+      height: `${height}px`,
+      transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+    },
+  });
+  return { dataUrl, width, height };
+}
+
 export async function exportDiagramAsPng(
   containerEl: HTMLElement,
   reactFlow: ReactFlowInstance,
@@ -91,20 +110,26 @@ export async function exportDiagramAsPng(
   backgroundColor = '#eef0f4',
 ) {
   await withEveryNodeMounted(async () => {
-    const viewportEl = findViewportElement(containerEl);
-    const { width, height, viewport } = computeFullDiagramFrame(reactFlow);
-    const dataUrl = await toPng(viewportEl, {
-      backgroundColor,
-      width,
-      height,
-      pixelRatio: 2,
-      style: {
-        width: `${width}px`,
-        height: `${height}px`,
-        transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
-      },
-    });
+    const { dataUrl } = await capturePng(containerEl, reactFlow, backgroundColor);
     downloadDataUrl(dataUrl, filename);
+  });
+}
+
+export async function exportDiagramAsPdf(
+  containerEl: HTMLElement,
+  reactFlow: ReactFlowInstance,
+  filename: string,
+  backgroundColor = '#eef0f4',
+) {
+  await withEveryNodeMounted(async () => {
+    const { dataUrl, width, height } = await capturePng(containerEl, reactFlow, backgroundColor);
+    const pdf = new jsPDF({
+      orientation: width >= height ? 'landscape' : 'portrait',
+      unit: 'px',
+      format: [width, height],
+    });
+    pdf.addImage(dataUrl, 'PNG', 0, 0, width, height);
+    pdf.save(filename);
   });
 }
 

@@ -18,7 +18,7 @@ import { generateDbml } from '@hyphen-db-studio/dbml-generator';
 import { generateSql } from '@hyphen-db-studio/sql-generator';
 import { navigateToDashboard } from '../../App';
 import type { Peer } from '../../lib/collabSocket';
-import { downloadTextFile, exportDiagramAsPng, exportDiagramAsSvg } from '../../lib/export';
+import { downloadTextFile, exportDiagramAsPdf, exportDiagramAsPng, exportDiagramAsSvg } from '../../lib/export';
 import { importSchemaFromText, readFileAsText } from '../../lib/importSchema';
 import { useDiagramViewStore } from '../../store/useDiagramViewStore';
 import { useSchemaStore } from '../../store/useSchemaStore';
@@ -174,6 +174,22 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
               }}
             >
               Diagram as SVG
+            </button>
+            <button
+              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+              onClick={async () => {
+                if (diagramRef.current && reactFlowInstance) {
+                  await exportDiagramAsPdf(
+                    diagramRef.current,
+                    reactFlowInstance,
+                    `${projectName}.pdf`,
+                    theme === 'dark' ? '#030712' : '#eef0f4',
+                  );
+                }
+                setExportOpen(false);
+              }}
+            >
+              Diagram as PDF
             </button>
           </div>
         )}
