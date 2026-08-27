@@ -13,7 +13,8 @@ import {
   Undo2,
   Upload,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { generateDbml } from '@hyphen-db-studio/dbml-generator';
 import { generateSql } from '@hyphen-db-studio/sql-generator';
 import { navigateToDashboard } from '../../App';
@@ -51,8 +52,45 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const reactFlowInstance = useDiagramViewStore((s) => s.instance);
 
-  const [exportOpen, setExportOpen] = useState(false);
+  const [exportMenuPos, setExportMenuPos] = useState<{ x: number; y: number } | null>(null);
+  const exportButtonRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!exportMenuPos) return;
+    function close() {
+      setExportMenuPos(null);
+    }
+    function handlePointerDown(e: MouseEvent) {
+      if (exportButtonRef.current?.contains(e.target as Node)) return;
+      close();
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') close();
+    }
+    // Capture phase so this still fires even if something the click lands on (e.g. a
+    // React Flow control) calls stopPropagation on the way up.
+    window.addEventListener('mousedown', handlePointerDown, true);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('mousedown', handlePointerDown, true);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [exportMenuPos]);
+
+  function toggleExportMenu() {
+    if (exportMenuPos) {
+      setExportMenuPos(null);
+      return;
+    }
+    const rect = exportButtonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setExportMenuPos({ x: rect.left, y: rect.bottom + 4 });
+  }
 
   async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -114,85 +152,88 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
 
       <div className="relative shrink-0">
         <button
-          onClick={() => setExportOpen((v) => !v)}
+          ref={exportButtonRef}
+          onClick={toggleExportMenu}
           className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
           title="Export"
         >
           <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
         </button>
-        {exportOpen && (
-          <div
-            className="absolute left-0 top-full z-20 mt-1 w-44 rounded-md border border-black/5 bg-panel py-1 shadow-lg dark:border-white/10 dark:bg-gray-800"
-            onMouseLeave={() => setExportOpen(false)}
-          >
-            <button
-              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
-              onClick={() => {
-                downloadTextFile(`${projectName}.dbml`, dbmlSource || generateDbml(schema));
-                setExportOpen(false);
-              }}
+        {exportMenuPos &&
+          createPortal(
+            <div
+              style={{ position: 'fixed', left: exportMenuPos.x, top: exportMenuPos.y }}
+              className="z-50 w-44 rounded-md border border-black/5 bg-panel py-1 shadow-lg dark:border-white/10 dark:bg-gray-800"
             >
-              DBML source
-            </button>
-            <button
-              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
-              onClick={() => {
-                downloadTextFile(`${projectName}.sql`, generateSql(schema));
-                setExportOpen(false);
-              }}
-            >
-              SQL (PostgreSQL)
-            </button>
-            <button
-              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
-              onClick={async () => {
-                if (diagramRef.current && reactFlowInstance) {
-                  await exportDiagramAsPng(
-                    diagramRef.current,
-                    reactFlowInstance,
-                    `${projectName}.png`,
-                    theme === 'dark' ? '#030712' : '#eef0f4',
-                  );
-                }
-                setExportOpen(false);
-              }}
-            >
-              Diagram as PNG
-            </button>
-            <button
-              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
-              onClick={async () => {
-                if (diagramRef.current && reactFlowInstance) {
-                  await exportDiagramAsSvg(
-                    diagramRef.current,
-                    reactFlowInstance,
-                    `${projectName}.svg`,
-                    theme === 'dark' ? '#030712' : '#eef0f4',
-                  );
-                }
-                setExportOpen(false);
-              }}
-            >
-              Diagram as SVG
-            </button>
-            <button
-              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
-              onClick={async () => {
-                if (diagramRef.current && reactFlowInstance) {
-                  await exportDiagramAsPdf(
-                    diagramRef.current,
-                    reactFlowInstance,
-                    `${projectName}.pdf`,
-                    theme === 'dark' ? '#030712' : '#eef0f4',
-                  );
-                }
-                setExportOpen(false);
-              }}
-            >
-              Diagram as PDF
-            </button>
-          </div>
-        )}
+              <button
+                className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                onClick={() => {
+                  downloadTextFile(`${projectName}.dbml`, dbmlSource || generateDbml(schema));
+                  setExportMenuPos(null);
+                }}
+              >
+                DBML source
+              </button>
+              <button
+                className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                onClick={() => {
+                  downloadTextFile(`${projectName}.sql`, generateSql(schema));
+                  setExportMenuPos(null);
+                }}
+              >
+                SQL (PostgreSQL)
+              </button>
+              <button
+                className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                onClick={async () => {
+                  if (diagramRef.current && reactFlowInstance) {
+                    await exportDiagramAsPng(
+                      diagramRef.current,
+                      reactFlowInstance,
+                      `${projectName}.png`,
+                      theme === 'dark' ? '#030712' : '#eef0f4',
+                    );
+                  }
+                  setExportMenuPos(null);
+                }}
+              >
+                Diagram as PNG
+              </button>
+              <button
+                className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                onClick={async () => {
+                  if (diagramRef.current && reactFlowInstance) {
+                    await exportDiagramAsSvg(
+                      diagramRef.current,
+                      reactFlowInstance,
+                      `${projectName}.svg`,
+                      theme === 'dark' ? '#030712' : '#eef0f4',
+                    );
+                  }
+                  setExportMenuPos(null);
+                }}
+              >
+                Diagram as SVG
+              </button>
+              <button
+                className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700"
+                onClick={async () => {
+                  if (diagramRef.current && reactFlowInstance) {
+                    await exportDiagramAsPdf(
+                      diagramRef.current,
+                      reactFlowInstance,
+                      `${projectName}.pdf`,
+                      theme === 'dark' ? '#030712' : '#eef0f4',
+                    );
+                  }
+                  setExportMenuPos(null);
+                }}
+              >
+                Diagram as PDF
+              </button>
+            </div>,
+            document.body,
+          )}
       </div>
 
       <div className="flex-1" />
