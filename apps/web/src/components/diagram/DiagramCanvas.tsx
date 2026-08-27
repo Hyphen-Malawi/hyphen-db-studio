@@ -10,6 +10,7 @@ import {
   type Edge,
   type Node,
   type NodeChange,
+  type OnNodeDrag,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Hand, MousePointer2 } from 'lucide-react';
@@ -366,8 +367,8 @@ function FlowInner({ containerRef }: { containerRef: React.RefObject<HTMLDivElem
     isDraggingRef.current = true;
   }, []);
 
-  const handleNodeDragStop = useCallback(
-    (_: React.MouseEvent, node: Node) => {
+  const handleNodeDragStop: OnNodeDrag<Node> = useCallback(
+    (_, node) => {
       isDraggingRef.current = false;
       if (node.type === 'table') {
         setTablePosition(node.id, node.position, true);

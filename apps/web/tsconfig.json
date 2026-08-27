@@ -16,15 +16,7 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "composite": true
+    "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"],
-  "references": [
-    { "path": "../../packages/schema-core" },
-    { "path": "../../packages/dbml-parser" },
-    { "path": "../../packages/dbml-generator" },
-    { "path": "../../packages/sql-generator" },
-    { "path": "../../packages/diagram-engine" }
-  ]
+  "include": ["src"]
 }
