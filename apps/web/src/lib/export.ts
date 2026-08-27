@@ -14,8 +14,12 @@ function waitForNextPaint(): Promise<void> {
  * to mount (and get measured) first, runs `fn`, then restores culling either way.
  */
 async function withEveryNodeMounted<T>(fn: () => Promise<T>): Promise<T> {
-  const { setForceRenderAll } = useDiagramViewStore.getState();
+  const { setForceRenderAll, setForceExpandColumns } = useDiagramViewStore.getState();
   setForceRenderAll(true);
+  // Tables collapsed behind "See more" on screen should still export with every column
+  // visible — an export is a snapshot for someone else to read, not a screenshot of the
+  // current UI state.
+  setForceExpandColumns(true);
   try {
     await waitForNextPaint();
     // ResizeObserver measurement callbacks land on the next microtask/frame after
@@ -24,6 +28,7 @@ async function withEveryNodeMounted<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } finally {
     setForceRenderAll(false);
+    setForceExpandColumns(false);
   }
 }
 

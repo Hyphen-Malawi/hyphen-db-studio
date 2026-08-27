@@ -1,9 +1,10 @@
 # Schema Studio (hyphen-db-studio)
 
-Internal database schema modeling and diagramming tool. This is **Milestone 1** of the
-product spec: a local schema designer — DBML editing, ER diagramming, table groups,
-import/export — with no auth, no backend, and no database yet (projects are persisted
-to browser `localStorage`). Those land in later milestones (see spec section 34).
+Internal database schema modeling and diagramming tool: DBML editing, ER diagramming,
+table groups, import/export, server-side persistence (SQLite), and live collaboration
+(WebSockets) — anyone with a link to a project sees everyone else's edits as they save.
+No auth — this is an internal tool, and collaborators are identified only by an
+anonymous name/color for presence display.
 
 ## What's here
 
@@ -16,17 +17,22 @@ to browser `localStorage`). Those land in later milestones (see spec section 34)
 - Undo/redo, command palette (`Ctrl+K`), keyboard shortcuts.
 - Import `.dbml`, export `.dbml`, `.sql` (PostgreSQL DDL), `.png`/`.svg` diagram snapshots.
 - A per-project documentation panel (naming conventions / architecture notes).
+- Server-side persistence in SQLite, with a small REST API (`apps/server`).
+- Live collaboration: every project is a WebSocket "room" — saving broadcasts your
+  change to everyone else viewing that project (last write wins; no field-level
+  merge), and a presence strip in the toolbar shows who else is there.
 
 ## Repository layout
 
 ```
-apps/web              React + Vite + TypeScript app (the whole product for M1)
+apps/web              React + Vite + TypeScript app (the editor UI)
+apps/server            Fastify + SQLite + WebSocket API
 packages/schema-core   Canonical schema types & model helpers
 packages/dbml-parser   DBML text -> schema model
 packages/dbml-generator schema model -> DBML text
 packages/sql-generator schema model -> PostgreSQL DDL
 packages/diagram-engine Auto-layout (dagre)
-infrastructure/        Docker + nginx
+infrastructure/        Docker
 ```
 
 This is an npm workspaces monorepo (no pnpm required).
@@ -38,7 +44,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Runs the Vite dev server (http://localhost:5173) and the API/WS server
+(http://localhost:3000) together; Vite proxies `/api` and `/ws` to the server. The
+SQLite file is created at `apps/server/data/hyphen-db-studio.sqlite` on first run.
 
 ## Run with Docker
 
@@ -46,8 +54,9 @@ Open http://localhost:5173.
 docker compose up --build
 ```
 
-Open http://localhost:8090. This builds the app and serves the static bundle via nginx —
-there's no backend container yet since Milestone 1 has no server-side persistence.
+Open http://localhost:8090. A single container builds the web app and serves the
+static bundle, REST API, and WebSocket endpoint together; the SQLite database lives
+in a named volume (`db-data`) so it survives container restarts.
 
 ## Keyboard shortcuts
 

@@ -4,3 +4,9 @@ node_modules
 **/build
 .git
 *.md
+data
+**/data
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm

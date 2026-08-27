@@ -2,6 +2,12 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+data/
+apps/server/data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 .DS_Store
 .env
 .env.local

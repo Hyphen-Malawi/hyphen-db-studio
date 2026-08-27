@@ -8,11 +8,16 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w apps/web",
+    "dev": "concurrently -n web,server -c blue,green \"npm:dev:web\" \"npm:dev:server\"",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:server": "npm run dev -w apps/server",
     "build": "npm run build -w packages/schema-core && npm run build -w packages/dbml-parser && npm run build -w packages/dbml-generator && npm run build -w packages/sql-generator && npm run build -w packages/diagram-engine && npm run build -w apps/web",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5.0"
   }
 }

@@ -19,6 +19,7 @@ import type { RefType } from '@hyphen-db-studio/schema-core';
 import { useDiagramViewStore } from '../../store/useDiagramViewStore';
 import { useSchemaStore } from '../../store/useSchemaStore';
 import { useThemeStore } from '../../store/useThemeStore';
+import ContextMenu, { type ContextMenuState } from './ContextMenu';
 import GroupNode from './GroupNode';
 import RelationshipEdge from './RelationshipEdge';
 import TableNode from './TableNode';
@@ -93,6 +94,12 @@ function FlowInner({ containerRef }: { containerRef: React.RefObject<HTMLDivElem
   const setTablePositions = useSchemaStore((s) => s.setTablePositions);
   const addRelationship = useSchemaStore((s) => s.addRelationship);
   const autoLayout = useSchemaStore((s) => s.autoLayout);
+  const addTable = useSchemaStore((s) => s.addTable);
+  const duplicateTable = useSchemaStore((s) => s.duplicateTable);
+  const deleteTable = useSchemaStore((s) => s.deleteTable);
+  const addGroup = useSchemaStore((s) => s.addGroup);
+  const deleteGroup = useSchemaStore((s) => s.deleteGroup);
+  const deleteRelationship = useSchemaStore((s) => s.deleteRelationship);
   const reactFlow = useReactFlow();
   const setInstance = useDiagramViewStore((s) => s.setInstance);
   const interactionMode = useDiagramViewStore((s) => s.interactionMode);
@@ -295,6 +302,66 @@ function FlowInner({ containerRef }: { containerRef: React.RefObject<HTMLDivElem
 
   const handlePaneClick = useCallback(() => setSelection(null), [setSelection]);
 
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
+
+  const handlePaneContextMenu = useCallback(
+    (event: React.MouseEvent | MouseEvent) => {
+      event.preventDefault();
+      const { clientX, clientY } = event as MouseEvent;
+      setContextMenu({
+        x: clientX,
+        y: clientY,
+        items: [
+          { label: 'Create Table', onSelect: () => addTable() },
+          { label: 'Create Group', onSelect: () => addGroup() },
+          { label: 'Auto Layout', onSelect: () => autoLayout() },
+          { label: 'Fit View', onSelect: () => reactFlow.fitView({ duration: 300 }) },
+        ],
+      });
+    },
+    [addTable, addGroup, autoLayout, reactFlow],
+  );
+
+  const handleNodeContextMenu = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      event.preventDefault();
+      if (node.type === 'table') {
+        setSelection({ type: 'table', id: node.id });
+        setContextMenu({
+          x: event.clientX,
+          y: event.clientY,
+          items: [
+            { label: 'Duplicate Table', onSelect: () => duplicateTable(node.id) },
+            { label: 'Delete Table', onSelect: () => deleteTable(node.id), danger: true },
+          ],
+        });
+      } else if (node.type === 'domainGroup') {
+        const groupId = node.id.slice(GROUP_PREFIX.length);
+        setSelection({ type: 'group', id: groupId });
+        setContextMenu({
+          x: event.clientX,
+          y: event.clientY,
+          items: [{ label: 'Delete Group', onSelect: () => deleteGroup(groupId), danger: true }],
+        });
+      }
+    },
+    [setSelection, duplicateTable, deleteTable, deleteGroup],
+  );
+
+  const handleEdgeContextMenu = useCallback(
+    (event: React.MouseEvent, edge: Edge) => {
+      event.preventDefault();
+      setSelection({ type: 'relationship', id: edge.id });
+      setContextMenu({
+        x: event.clientX,
+        y: event.clientY,
+        items: [{ label: 'Delete Relationship', onSelect: () => deleteRelationship(edge.id), danger: true }],
+      });
+    },
+    [setSelection, deleteRelationship],
+  );
+
   const handleNodeDragStart = useCallback(() => {
     isDraggingRef.current = true;
   }, []);
@@ -330,6 +397,9 @@ function FlowInner({ containerRef }: { containerRef: React.RefObject<HTMLDivElem
         onNodeClick={handleNodeClick}
         onEdgeClick={handleEdgeClick}
         onPaneClick={handlePaneClick}
+        onPaneContextMenu={handlePaneContextMenu}
+        onNodeContextMenu={handleNodeContextMenu}
+        onEdgeContextMenu={handleEdgeContextMenu}
         onNodeDragStart={handleNodeDragStart}
         onNodeDragStop={handleNodeDragStop}
         nodesDraggable={interactionMode === 'select'}
@@ -346,6 +416,7 @@ function FlowInner({ containerRef }: { containerRef: React.RefObject<HTMLDivElem
         <InteractionModeToggle />
         <ToastPanel />
       </ReactFlow>
+      <ContextMenu state={contextMenu} onClose={closeContextMenu} />
     </div>
   );
 }

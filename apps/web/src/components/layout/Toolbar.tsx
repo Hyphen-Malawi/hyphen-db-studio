@@ -17,6 +17,7 @@ import { useRef, useState } from 'react';
 import { generateDbml } from '@hyphen-db-studio/dbml-generator';
 import { generateSql } from '@hyphen-db-studio/sql-generator';
 import { navigateToDashboard } from '../../App';
+import type { Peer } from '../../lib/collabSocket';
 import { downloadTextFile, exportDiagramAsPng, exportDiagramAsSvg } from '../../lib/export';
 import { importSchemaFromText, readFileAsText } from '../../lib/importSchema';
 import { useDiagramViewStore } from '../../store/useDiagramViewStore';
@@ -30,9 +31,10 @@ interface ToolbarProps {
   onToggleLeft: () => void;
   rightOpen: boolean;
   onToggleRight: () => void;
+  peers: Peer[];
 }
 
-export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, onToggleLeft, rightOpen, onToggleRight }: ToolbarProps) {
+export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, onToggleLeft, rightOpen, onToggleRight, peers }: ToolbarProps) {
   const projectName = useSchemaStore((s) => s.projectName);
   const dirty = useSchemaStore((s) => s.dirty);
   const rename = useSchemaStore((s) => s.rename);
@@ -176,6 +178,25 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
       </div>
 
       <div className="flex-1" />
+
+      {peers.length > 0 && (
+        <div className="flex items-center -space-x-1.5" title={peers.map((p) => p.name).join(', ')}>
+          {peers.slice(0, 5).map((peer) => (
+            <div
+              key={peer.clientId}
+              className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-panel text-[10px] font-semibold text-white dark:border-gray-900"
+              style={{ backgroundColor: peer.color }}
+            >
+              {peer.name.charAt(0)}
+            </div>
+          ))}
+          {peers.length > 5 && (
+            <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-panel bg-gray-400 text-[10px] font-semibold text-white dark:border-gray-900">
+              +{peers.length - 5}
+            </div>
+          )}
+        </div>
+      )}
 
       <button onClick={toggleTheme} className={iconButtonClass} title="Toggle dark mode">
         {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

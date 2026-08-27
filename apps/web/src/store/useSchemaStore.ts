@@ -4,6 +4,7 @@ import {
   createRelationship,
   createTable,
   findTable,
+  genId,
   GROUP_COLOR_PALETTE,
   type Column,
   type ColumnSettings,
@@ -67,6 +68,7 @@ interface SchemaState {
   setDocumentation: (doc: string) => void;
 
   addTable: (name?: string) => Table;
+  duplicateTable: (id: string) => Table | null;
   updateTable: (id: string, patch: Partial<Pick<Table, 'name' | 'note' | 'color'>>) => void;
   deleteTable: (id: string) => void;
   setTablePosition: (id: string, position: TablePosition, snapshot?: boolean) => void;
@@ -89,7 +91,7 @@ interface SchemaState {
   deleteEnum: (id: string) => void;
 
   autoLayout: () => void;
-  save: () => void;
+  save: () => Promise<void>;
 }
 
 function emptySchemaState() {
@@ -196,6 +198,23 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
     get().commitSchema(next);
     get().setSelection({ type: 'table', id: table.id });
     return table;
+  },
+
+  duplicateTable: (id) => {
+    const schema = get().schema;
+    const table = findTable(schema, id);
+    if (!table) return null;
+    const copy: Table = {
+      ...table,
+      id: genId('tbl'),
+      name: `${table.name}_copy`,
+      columns: table.columns.map((c) => ({ ...c, id: genId('col') })),
+      position: table.position ? { x: table.position.x + 40, y: table.position.y + 40 } : undefined,
+    };
+    const next = { ...schema, tables: [...schema.tables, copy] };
+    get().commitSchema(next);
+    get().setSelection({ type: 'table', id: copy.id });
+    return copy;
   },
 
   updateTable: (id, patch) => {
@@ -365,7 +384,7 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
     get().commitSchema(next, { regenerateDbml: false });
   },
 
-  save: () => {
+  save: async () => {
     const state = get();
     if (!state.projectId) return;
     const project: Project = {
@@ -378,7 +397,11 @@ export const useSchemaStore = create<SchemaState>((set, get) => ({
       createdAt: useProjectsStore.getState().get(state.projectId)?.createdAt ?? new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    useProjectsStore.getState().upsert(project);
+    try {
+      await useProjectsStore.getState().upsert(project);
+    } catch (err) {
+      console.error('Failed to save project to server', err);
+    }
     set({ dirty: false });
   },
 }));

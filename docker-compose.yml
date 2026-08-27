@@ -1,8 +1,13 @@
 services:
-  web:
+  app:
     build:
       context: .
-      dockerfile: infrastructure/docker/web.Dockerfile
+      dockerfile: infrastructure/docker/app.Dockerfile
     ports:
-      - "8090:80"
+      - "8090:3000"
+    volumes:
+      - db-data:/app/data
     restart: unless-stopped
+
+volumes:
+  db-data:

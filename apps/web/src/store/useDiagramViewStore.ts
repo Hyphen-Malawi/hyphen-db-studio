@@ -16,6 +16,11 @@ interface DiagramViewState {
    * amount of transform math on the export clone can make them appear otherwise. */
   forceRenderAll: boolean;
   setForceRenderAll: (value: boolean) => void;
+  /** While true, every TableNode ignores its local "See more" collapse state and renders
+   * all of its columns — set during PNG/SVG export so the exported image isn't missing
+   * whatever columns happened to be collapsed on screen. */
+  forceExpandColumns: boolean;
+  setForceExpandColumns: (value: boolean) => void;
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -35,4 +40,6 @@ export const useDiagramViewStore = create<DiagramViewState>((set) => ({
   },
   forceRenderAll: false,
   setForceRenderAll: (value) => set({ forceRenderAll: value }),
+  forceExpandColumns: false,
+  setForceExpandColumns: (value) => set({ forceExpandColumns: value }),
 }));

@@ -25,8 +25,8 @@ export default function Dashboard() {
   const [name, setName] = useState('');
   const [seedSample, setSeedSample] = useState(true);
 
-  function handleCreate() {
-    const project = createNew(name.trim() || 'Untitled Project', 'postgresql', seedSample);
+  async function handleCreate() {
+    const project = await createNew(name.trim() || 'Untitled Project', 'postgresql', seedSample);
     setShowNewDialog(false);
     setName('');
     navigateToProject(project.id);

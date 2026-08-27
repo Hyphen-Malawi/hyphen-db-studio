@@ -1,8 +1,11 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { Key, Link2 } from 'lucide-react';
-import { memo, type CSSProperties } from 'react';
+import { ChevronDown, ChevronUp, Key, Link2 } from 'lucide-react';
+import { memo, useState, type CSSProperties } from 'react';
 import type { Column } from '@hyphen-db-studio/schema-core';
+import { useDiagramViewStore } from '../../store/useDiagramViewStore';
 import { useThemeStore } from '../../store/useThemeStore';
+
+const COLLAPSE_THRESHOLD = 6;
 
 export interface TableNodeData {
   name: string;
@@ -38,6 +41,12 @@ const DARK_HEADER_BASE: [number, number, number] = [17, 24, 39]; // tailwind gra
 function TableNode({ data }: NodeProps & { data: TableNodeData }) {
   const theme = useThemeStore((s) => s.theme);
   const isDark = theme === 'dark';
+  const [expanded, setExpanded] = useState(false);
+  const forceExpandColumns = useDiagramViewStore((s) => s.forceExpandColumns);
+  const canCollapse = data.columns.length > COLLAPSE_THRESHOLD;
+  const showAll = expanded || forceExpandColumns;
+  const visibleColumns = canCollapse && !showAll ? data.columns.slice(0, COLLAPSE_THRESHOLD) : data.columns;
+  const hiddenCount = data.columns.length - visibleColumns.length;
   // A table that belongs to a colored group inherits a wash of that same color, so it
   // visually reads as part of that domain — the row text itself stays a fixed neutral
   // color regardless, so legibility never depends on how light/dark the tint is.
@@ -71,7 +80,7 @@ function TableNode({ data }: NodeProps & { data: TableNodeData }) {
         {data.name}
       </div>
       <div>
-        {data.columns.map((col) => (
+        {visibleColumns.map((col) => (
           <div
             key={col.id}
             className="relative flex items-center gap-1.5 border-b border-gray-100 px-3 py-1.5 text-xs last:border-b-0 dark:border-gray-700"
@@ -89,6 +98,22 @@ function TableNode({ data }: NodeProps & { data: TableNodeData }) {
             <Handle type="source" position={Position.Right} id={col.id} className="!h-2 !w-2 !border-0 !bg-sky-400" />
           </div>
         ))}
+        {canCollapse && !forceExpandColumns && (
+          <button
+            onClick={() => setExpanded((v) => !v)}
+            className="flex w-full items-center justify-center gap-1 border-t border-gray-100 bg-gray-50/50 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          >
+            {expanded ? (
+              <>
+                <ChevronUp className="h-3 w-3" /> Show less
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-3 w-3" /> See {hiddenCount} more
+              </>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );
