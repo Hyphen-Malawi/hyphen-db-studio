@@ -18,7 +18,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function SchemaExplorer({ width }: { width: number }) {
+export default function SchemaExplorer({ width }: { width: number | 'full' }) {
   const schema = useSchemaStore((s) => s.schema);
   const selection = useSchemaStore((s) => s.selection);
   const setSelection = useSchemaStore((s) => s.setSelection);
@@ -30,8 +30,10 @@ export default function SchemaExplorer({ width }: { width: number }) {
 
   return (
     <div
-      style={{ width }}
-      className="flex h-full shrink-0 flex-col border-r border-black/5 bg-panel dark:border-white/10 dark:bg-gray-900"
+      style={typeof width === 'number' ? { width } : undefined}
+      className={`flex h-full shrink-0 flex-col border-r border-black/5 bg-panel dark:border-white/10 dark:bg-gray-900 ${
+        width === 'full' ? 'w-full' : ''
+      }`}
     >
       <div className="border-b border-black/5 p-2 dark:border-white/10">
         <input

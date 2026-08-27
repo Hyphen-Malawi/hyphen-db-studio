@@ -67,11 +67,11 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
   const iconButtonClass = 'rounded p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800';
 
   return (
-    <div className="flex h-12 items-center gap-2 border-b border-black/5 bg-panel px-3 dark:border-white/10 dark:bg-gray-900">
-      <button onClick={navigateToDashboard} className={iconButtonClass} title="Back to dashboard">
+    <div className="flex h-12 items-center gap-2 overflow-x-auto border-b border-black/5 bg-panel px-3 dark:border-white/10 dark:bg-gray-900">
+      <button onClick={navigateToDashboard} className={`shrink-0 ${iconButtonClass}`} title="Back to dashboard">
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <button onClick={onToggleLeft} className={iconButtonClass} title="Toggle schema explorer">
+      <button onClick={onToggleLeft} className={`shrink-0 ${iconButtonClass}`} title="Toggle schema explorer">
         {leftOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
       </button>
 
@@ -79,44 +79,46 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
         value={projectName}
         onChange={(e) => rename(e.target.value)}
         onBlur={save}
-        className="rounded bg-transparent px-2 py-1 text-sm font-medium hover:bg-gray-50 focus:bg-gray-50 focus:outline-none dark:text-gray-100 dark:hover:bg-gray-800 dark:focus:bg-gray-800"
+        className="max-w-[35vw] truncate rounded bg-transparent px-2 py-1 text-sm font-medium hover:bg-gray-50 focus:bg-gray-50 focus:outline-none dark:text-gray-100 dark:hover:bg-gray-800 dark:focus:bg-gray-800 sm:max-w-none"
         style={{ width: `${Math.max(projectName.length + 2, 10)}ch` }}
       />
-      <span className="text-xs text-gray-400 dark:text-gray-500">{dirty ? 'Unsaved' : 'Saved'}</span>
+      <span className="hidden shrink-0 text-xs text-gray-400 dark:text-gray-500 sm:inline">{dirty ? 'Unsaved' : 'Saved'}</span>
 
-      <div className="mx-2 h-5 w-px bg-gray-200 dark:bg-gray-700" />
+      <div className="mx-2 h-5 w-px shrink-0 bg-gray-200 dark:bg-gray-700" />
 
-      <button disabled={!canUndo} onClick={undo} className={`${iconButtonClass} disabled:opacity-30`} title="Undo (Ctrl+Z)">
+      <button disabled={!canUndo} onClick={undo} className={`shrink-0 ${iconButtonClass} disabled:opacity-30`} title="Undo (Ctrl+Z)">
         <Undo2 className="h-4 w-4" />
       </button>
-      <button disabled={!canRedo} onClick={redo} className={`${iconButtonClass} disabled:opacity-30`} title="Redo (Ctrl+Shift+Z)">
+      <button disabled={!canRedo} onClick={redo} className={`shrink-0 ${iconButtonClass} disabled:opacity-30`} title="Redo (Ctrl+Shift+Z)">
         <Redo2 className="h-4 w-4" />
       </button>
 
-      <div className="mx-2 h-5 w-px bg-gray-200 dark:bg-gray-700" />
+      <div className="mx-2 h-5 w-px shrink-0 bg-gray-200 dark:bg-gray-700" />
 
       <button
         onClick={autoLayout}
-        className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        className="flex shrink-0 items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
         title="Auto Layout (F)"
       >
-        <LayoutGrid className="h-4 w-4" /> Auto Layout
+        <LayoutGrid className="h-4 w-4" /> <span className="hidden sm:inline">Auto Layout</span>
       </button>
 
       <button
         onClick={() => fileInputRef.current?.click()}
-        className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        className="flex shrink-0 items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+        title="Import"
       >
-        <Upload className="h-4 w-4" /> Import
+        <Upload className="h-4 w-4" /> <span className="hidden sm:inline">Import</span>
       </button>
       <input ref={fileInputRef} type="file" accept=".dbml,.sql,.txt" className="hidden" onChange={handleImportFile} />
 
-      <div className="relative">
+      <div className="relative shrink-0">
         <button
           onClick={() => setExportOpen((v) => !v)}
           className="flex items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          title="Export"
         >
-          <Download className="h-4 w-4" /> Export
+          <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
         </button>
         {exportOpen && (
           <div
@@ -180,7 +182,7 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
       <div className="flex-1" />
 
       {peers.length > 0 && (
-        <div className="flex items-center -space-x-1.5" title={peers.map((p) => p.name).join(', ')}>
+        <div className="flex shrink-0 items-center -space-x-1.5" title={peers.map((p) => p.name).join(', ')}>
           {peers.slice(0, 5).map((peer) => (
             <div
               key={peer.clientId}
@@ -198,18 +200,18 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
         </div>
       )}
 
-      <button onClick={toggleTheme} className={iconButtonClass} title="Toggle dark mode">
+      <button onClick={toggleTheme} className={`shrink-0 ${iconButtonClass}`} title="Toggle dark mode">
         {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       </button>
 
       <button
         onClick={onOpenCommandPalette}
-        className="flex items-center gap-1.5 rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800"
+        className="hidden shrink-0 items-center gap-1.5 rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 sm:flex"
       >
         <Command className="h-3.5 w-3.5" /> K
       </button>
 
-      <button onClick={onToggleRight} className={iconButtonClass} title="Toggle properties panel">
+      <button onClick={onToggleRight} className={`shrink-0 ${iconButtonClass}`} title="Toggle properties panel">
         {rightOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
       </button>
     </div>

@@ -291,7 +291,7 @@ function PropertiesTabContent({ selection }: { selection: SelectionRef }) {
   );
 }
 
-export default function PropertiesPanel({ width }: { width: number }) {
+export default function PropertiesPanel({ width }: { width: number | 'full' }) {
   const selection = useSchemaStore((s) => s.selection);
   const [activeTab, setActiveTab] = useState<PanelTab>('source');
 
@@ -307,8 +307,10 @@ export default function PropertiesPanel({ width }: { width: number }) {
 
   return (
     <div
-      style={{ width }}
-      className="flex h-full shrink-0 flex-col border-l border-black/5 bg-panel dark:border-white/10 dark:bg-gray-900"
+      style={typeof width === 'number' ? { width } : undefined}
+      className={`flex h-full shrink-0 flex-col border-l border-black/5 bg-panel dark:border-white/10 dark:bg-gray-900 ${
+        width === 'full' ? 'w-full' : ''
+      }`}
     >
       <div className="flex border-b border-black/5 dark:border-white/10">
         {tabs.map((t) => (

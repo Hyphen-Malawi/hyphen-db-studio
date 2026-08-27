@@ -34,14 +34,14 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-canvas dark:bg-gray-950">
-      <header className="border-b border-black/5 bg-panel px-6 py-4 dark:border-white/10 dark:bg-gray-900">
+      <header className="border-b border-black/5 bg-panel px-4 py-4 dark:border-white/10 dark:bg-gray-900 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}Hyphen.png`} alt="Hyphen DB Studio" className="w-24" />
+            <img src={`${import.meta.env.BASE_URL}Hyphen.png`} alt="Hyphen DB Studio" className="w-20 sm:w-24" />
             <span className="text-lg font-semibold dark:text-gray-100"> DB Studio</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Internal database diagramming</span>
+            <span className="hidden text-sm text-gray-500 dark:text-gray-400 sm:inline">Internal database diagramming</span>
             <button
               onClick={toggleTheme}
               className="rounded p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
@@ -53,7 +53,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-xl font-semibold dark:text-gray-100">Projects</h1>
           <button
@@ -99,8 +99,8 @@ export default function Dashboard() {
       </main>
 
       {showNewDialog && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30" onClick={() => setShowNewDialog(false)}>
-          <div className="w-96 rounded-lg bg-panel p-5 shadow-xl dark:bg-gray-900" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 flex items-center justify-center bg-black/30 p-4" onClick={() => setShowNewDialog(false)}>
+          <div className="w-[min(90vw,24rem)] rounded-lg bg-panel p-5 shadow-xl dark:bg-gray-900" onClick={(e) => e.stopPropagation()}>
             <h2 className="mb-4 text-lg font-semibold dark:text-gray-100">New Project</h2>
             <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
             <input

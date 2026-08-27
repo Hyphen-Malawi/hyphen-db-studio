@@ -34,7 +34,7 @@ export default function CommandPalette({ open, onClose, diagramRef, onTriggerImp
       open={open}
       onOpenChange={(v) => !v && onClose()}
       label="Command palette"
-      className="fixed left-1/2 top-24 z-50 w-[480px] -translate-x-1/2 overflow-hidden rounded-lg border border-black/10 bg-panel shadow-2xl dark:border-white/10 dark:bg-gray-800"
+      className="fixed left-1/2 top-16 z-50 w-[min(90vw,480px)] -translate-x-1/2 overflow-hidden rounded-lg border border-black/10 bg-panel shadow-2xl dark:border-white/10 dark:bg-gray-800 sm:top-24"
     >
       <Command.Input
         autoFocus

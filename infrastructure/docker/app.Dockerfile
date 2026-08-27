@@ -40,6 +40,6 @@ ENV DATABASE_PATH=/app/data/hyphen-db-studio.sqlite
 ENV BASE_PATH=
 
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- "http://localhost:$PORT$BASE_PATH/api/projects" >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- "http://127.0.0.1:$PORT$BASE_PATH/api/projects" >/dev/null || exit 1
 
 CMD ["npx", "tsx", "apps/server/src/index.ts"]

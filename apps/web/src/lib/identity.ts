@@ -14,9 +14,20 @@ function randomFrom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/** crypto.randomUUID only exists in secure contexts (HTTPS or localhost) - a plain
+ * http://<lan-ip> deployment doesn't qualify, so this falls back to a Math.random id.
+ * Fine here since these ids are only used for presence display and WS self-exclusion,
+ * never anything security-sensitive. */
+function genRandomId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
 function createIdentity(): Identity {
   return {
-    id: crypto.randomUUID(),
+    id: genRandomId(),
     name: `${randomFrom(ADJECTIVES)} ${randomFrom(ANIMALS)}`,
     color: randomFrom(COLORS),
   };
@@ -47,4 +58,4 @@ export function getIdentity(): Identity {
 
 /** Stable for this browser tab's lifetime; lets the server exclude our own
  * WS connection when broadcasting a save we just made over REST. */
-export const TAB_CLIENT_ID = crypto.randomUUID();
+export const TAB_CLIENT_ID = genRandomId();

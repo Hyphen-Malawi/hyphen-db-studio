@@ -5,6 +5,7 @@ import SchemaExplorer from '../components/explorer/SchemaExplorer';
 import ResizeHandle from '../components/layout/ResizeHandle';
 import Toolbar from '../components/layout/Toolbar';
 import PropertiesPanel from '../components/properties/PropertiesPanel';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { navigateToDashboard } from '../App';
 import { connectCollab, type Peer } from '../lib/collabSocket';
@@ -31,9 +32,10 @@ export default function Editor({ projectId }: { projectId: string }) {
   const save = useSchemaStore((s) => s.save);
   const loadedProjectId = useSchemaStore((s) => s.projectId);
 
+  const isMobile = useIsMobile();
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [leftOpen, setLeftOpen] = useState(() => !isMobile);
+  const [rightOpen, setRightOpen] = useState(() => !isMobile);
   const [leftWidth, setLeftWidth] = useState(240);
   const [rightWidth, setRightWidth] = useState(384);
   const [peers, setPeers] = useState<Peer[]>([]);
@@ -97,8 +99,8 @@ export default function Editor({ projectId }: { projectId: string }) {
         peers={peers}
       />
 
-      <div className="flex flex-1 overflow-hidden">
-        {leftOpen && (
+      <div className="relative flex flex-1 overflow-hidden">
+        {!isMobile && leftOpen && (
           <>
             <SchemaExplorer width={leftWidth} />
             <ResizeHandle onResize={(dx) => setLeftWidth((w) => clamp(w + dx, LEFT_MIN, LEFT_MAX))} />
@@ -109,11 +111,29 @@ export default function Editor({ projectId }: { projectId: string }) {
           <DiagramCanvas containerRef={diagramRef} />
         </div>
 
-        {rightOpen && (
+        {!isMobile && rightOpen && (
           <>
             <ResizeHandle onResize={(dx) => setRightWidth((w) => clamp(w - dx, RIGHT_MIN, RIGHT_MAX))} />
             <PropertiesPanel width={rightWidth} />
           </>
+        )}
+
+        {isMobile && leftOpen && (
+          <div className="fixed inset-x-0 bottom-0 top-12 z-40 flex">
+            <div className="absolute inset-0 bg-black/40" onClick={() => setLeftOpen(false)} />
+            <div className="relative z-10 h-full w-[85vw] max-w-xs shadow-xl">
+              <SchemaExplorer width="full" />
+            </div>
+          </div>
+        )}
+
+        {isMobile && rightOpen && (
+          <div className="fixed inset-x-0 bottom-0 top-12 z-40 flex justify-end">
+            <div className="absolute inset-0 bg-black/40" onClick={() => setRightOpen(false)} />
+            <div className="relative z-10 h-full w-[92vw] max-w-md shadow-xl">
+              <PropertiesPanel width="full" />
+            </div>
+          </div>
         )}
       </div>
 
