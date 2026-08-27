@@ -1,0 +1,21 @@
+# Deployment config for the elysia-vps shared host, where this app lives at
+# ip/hyphen-db-studio (behind the host's own nginx) instead of on its own port/domain.
+# Usage (from the repo root, on the VPS): docker compose -f infrastructure/docker/docker-compose.vps.yml up -d --build
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/app.Dockerfile
+      args:
+        VITE_BASE_PATH: /hyphen-db-studio/
+    environment:
+      - BASE_PATH=/hyphen-db-studio
+      - DATABASE_PATH=/app/data/hyphen-db-studio.sqlite
+    ports:
+      - "7171:3000"
+    volumes:
+      - db-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  db-data:

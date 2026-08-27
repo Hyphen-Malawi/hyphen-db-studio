@@ -4,6 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "declaration": true,
+    "composite": true,
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,

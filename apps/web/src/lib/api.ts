@@ -1,7 +1,7 @@
 import type { Project } from '@hyphen-db-studio/schema-core';
 import { TAB_CLIENT_ID } from './identity';
 
-const BASE = '/api/projects';
+const BASE = `${import.meta.env.BASE_URL}api/projects`;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {

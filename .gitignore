@@ -12,3 +12,4 @@ apps/server/data/
 .env
 .env.local
 npm-debug.log*
+.claude

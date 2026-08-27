@@ -32,7 +32,9 @@ export function connectCollab(projectId: string, handlers: CollabHandlers): Coll
       name: identity.name,
       color: identity.color,
     });
-    socket = new WebSocket(`${protocol}://${window.location.host}/ws/projects/${projectId}?${params.toString()}`);
+    socket = new WebSocket(
+      `${protocol}://${window.location.host}${import.meta.env.BASE_URL}ws/projects/${projectId}?${params.toString()}`,
+    );
 
     socket.addEventListener('message', (event) => {
       try {

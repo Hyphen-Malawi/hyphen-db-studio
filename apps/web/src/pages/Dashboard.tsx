@@ -37,7 +37,7 @@ export default function Dashboard() {
       <header className="border-b border-black/5 bg-panel px-6 py-4 dark:border-white/10 dark:bg-gray-900">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2">
-            <img src="/Hyphen.png" alt="Hyphen DB Studio" className="w-24" />
+            <img src={`${import.meta.env.BASE_URL}Hyphen.png`} alt="Hyphen DB Studio" className="w-24" />
             <span className="text-lg font-semibold dark:text-gray-100"> DB Studio</span>
           </div>
           <div className="flex items-center gap-3">

@@ -8,6 +8,9 @@ import { registerCollabRoutes } from './ws/collab';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const WEB_DIST = process.env.WEB_DIST ?? path.join(process.cwd(), '..', 'web', 'dist');
+// Set when the app is deployed under a shared host at ip/project-name instead of its own
+// port/domain (e.g. '/hyphen-db-studio') - must match the web build's VITE_BASE_PATH.
+const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 
 async function main() {
   const app = Fastify({ logger: true });
@@ -16,14 +19,19 @@ async function main() {
 
   const serveStatic = fs.existsSync(WEB_DIST);
   if (serveStatic) {
-    await app.register(fastifyStatic, { root: WEB_DIST });
+    await app.register(fastifyStatic, { root: WEB_DIST, prefix: `${BASE_PATH}/` });
   }
 
-  registerProjectRoutes(app);
-  registerCollabRoutes(app);
+  await app.register(
+    async (instance) => {
+      registerProjectRoutes(instance);
+      registerCollabRoutes(instance);
+    },
+    { prefix: BASE_PATH },
+  );
 
   app.setNotFoundHandler((req, reply) => {
-    if (req.raw.url?.startsWith('/api') || req.raw.url?.startsWith('/ws')) {
+    if (req.raw.url?.startsWith(`${BASE_PATH}/api`) || req.raw.url?.startsWith(`${BASE_PATH}/ws`)) {
       reply.code(404).send({ error: 'Not found' });
       return;
     }
