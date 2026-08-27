@@ -1,10 +1,6 @@
 # Schema Studio (hyphen-db-studio)
 
-Internal database schema modeling and diagramming tool: DBML editing, ER diagramming,
-table groups, import/export, server-side persistence (SQLite), and live collaboration
-(WebSockets) — anyone with a link to a project sees everyone else's edits as they save.
-No auth — this is an internal tool, and collaborators are identified only by an
-anonymous name/color for presence display.
+Internal database schema modeling and diagramming tool. 
 
 ## What's here
 
