@@ -54,6 +54,7 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
 
   const [exportMenuPos, setExportMenuPos] = useState<{ x: number; y: number } | null>(null);
   const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
     }
     function handlePointerDown(e: MouseEvent) {
       if (exportButtonRef.current?.contains(e.target as Node)) return;
+      if (exportMenuRef.current?.contains(e.target as Node)) return;
       close();
     }
     function handleKeyDown(e: KeyboardEvent) {
@@ -162,6 +164,7 @@ export default function Toolbar({ diagramRef, onOpenCommandPalette, leftOpen, on
         {exportMenuPos &&
           createPortal(
             <div
+              ref={exportMenuRef}
               style={{ position: 'fixed', left: exportMenuPos.x, top: exportMenuPos.y }}
               className="z-50 w-44 rounded-md border border-black/5 bg-panel py-1 shadow-lg dark:border-white/10 dark:bg-gray-800"
             >
